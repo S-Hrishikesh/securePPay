@@ -2,11 +2,9 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { auth, db } from '../firebase.js';
 import { ethers } from "https://cdnjs.cloudflare.com/ajax/libs/ethers/6.11.1/ethers.min.js";
-// --- NEW: Import the charting components from recharts ---
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
-// --- Constants, ABI, and Styles ---
-// Note: We are duplicating these here for now. In a larger app, you would move these to a shared config file.
+
 const SUBSCRIPTION_MANAGER_ABI = [{"type":"constructor","inputs":[],"stateMutability":"nonpayable"},{"type":"function","name":"cancel","inputs":[{"name":"subscriptionId","type":"uint256","internalType":"uint256"}],"outputs":[],"stateMutability":"nonpayable"},{"type":"function","name":"createPlan","inputs":[{"name":"tokenAddr","type":"address","internalType":"address"},{"name":"price","type":"uint256","internalType":"uint256"},{"name":"interval","type":"uint256","internalType":"uint256"}],"outputs":[{"name":"","type":"uint256","internalType":"uint256"}],"stateMutability":"nonpayable"},{"type":"function","name":"isActive","inputs":[{"name":"user","type":"address","internalType":"address"},{"name":"planId","type":"uint256","internalType":"uint256"}],"outputs":[{"name":"","type":"bool","internalType":"bool"}],"stateMutability":"view"},{"type":"function","name":"nextPlanId","inputs":[],"outputs":[{"name":"","type":"uint256","internalType":"uint256"}],"stateMutability":"view"},{"type":"function","name":"nextSubscriptionId","inputs":[],"outputs":[{"name":"","type":"uint256","internalType":"uint256"}],"stateMutability":"view"},{"type":"function","name":"owner","inputs":[],"outputs":[{"name":"","type":"address","internalType":"address"}],"stateMutability":"view"},{"type":"function","name":"plans","inputs":[{"name":"","type":"uint256","internalType":"uint256"}],"outputs":[{"name":"creator","type":"address","internalType":"address"},{"name":"token","type":"address","internalType":"contract IERC20"},{"name":"price","type":"uint256","internalType":"uint256"},{"name":"interval","type":"uint256","internalType":"uint256"},{"name":"active","type":"bool","internalType":"bool"}],"stateMutability":"view"},{"type":"function","name":"renew","inputs":[{"name":"subscriptionId","type":"uint256","internalType":"uint256"}],"outputs":[{"name":"","type":"bool","internalType":"bool"}],"stateMutability":"nonpayable"},{"type":"function","name":"renounceOwnership","inputs":[],"outputs":[],"stateMutability":"nonpayable"},{"type":"function","name":"setPlanStatus","inputs":[{"name":"planId","type":"uint256","internalType":"uint256"},{"name":"active","type":"bool","internalType":"bool"}],"outputs":[],"stateMutability":"nonpayable"},{"type":"function","name":"subscribe","inputs":[{"name":"planId","type":"uint256","internalType":"uint256"}],"outputs":[{"name":"","type":"uint256","internalType":"uint256"}],"stateMutability":"nonpayable"},{"type":"function","name":"subscriptions","inputs":[{"name":"","type":"uint256","internalType":"uint256"}],"outputs":[{"name":"subscriber","type":"address","internalType":"address"},{"name":"planId","type":"uint256","internalType":"uint256"},{"name":"nextPaymentDue","type":"uint256","internalType":"uint256"},{"name":"lastPaid","type":"uint256","internalType":"uint256"},{"name":"isActive","type":"bool","internalType":"bool"}],"stateMutability":"view"},{"type":"function","name":"transferOwnership","inputs":[{"name":"newOwner","type":"address","internalType":"address"}],"outputs":[],"stateMutability":"nonpayable"}];
 const SUBSCRIPTION_MANAGER_ADDRESS = "0x7c488e429e2b9a014df5fdccc32076ae513f7861";
 function getSubscriptionManagerContract(s){return new ethers.Contract(ethers.getAddress(SUBSCRIPTION_MANAGER_ADDRESS),SUBSCRIPTION_MANAGER_ABI,s);}
@@ -39,21 +37,17 @@ export default function AnalyticsPage() {
             }
             const allSubs = await Promise.all(subsPromises);
 
-            // 2. Filter for plans created by the current user
             const myPlans = allPlans.filter(p => p.creator.toLowerCase() === walletAddress.toLowerCase());
             const myPlanIds = new Set(myPlans.map(p => p.id.toString()));
 
-            // 3. Calculate active subscribers for each of the user's plans
             const counts = new Map();
             allSubs.forEach(sub => {
                 const planIdStr = sub.planId.toString();
-                // Check if this subscription is for one of the creator's plans and is active
                 if (myPlanIds.has(planIdStr) && sub.isActive && (Number(sub.nextPaymentDue) * 1000 > Date.now())) {
                     counts.set(planIdStr, (counts.get(planIdStr) || 0) + 1);
                 }
             });
 
-            // 4. Format the data for the chart
             const chartData = myPlans.map(plan => ({
                 name: `Plan #${plan.id.toString()}`,
                 subscribers: counts.get(plan.id.toString()) || 0,
@@ -69,7 +63,7 @@ export default function AnalyticsPage() {
     }, []);
 
     useEffect(() => {
-        // Simple connect to get the wallet address
+
         const getAccount = async () => {
             if (window.ethereum) {
                 const provider = new ethers.BrowserProvider(window.ethereum);

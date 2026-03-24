@@ -5,13 +5,13 @@ import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyAX_17rRCVFW8TveTGjmRWcFd_gZ5k6y9M",
-  authDomain: "pay-e75a4.firebaseapp.com",
-  projectId: "pay-e75a4",
-  storageBucket: "pay-e75a4.firebasestorage.app",
-  messagingSenderId: "195697969805",
-  appId: "1:195697969805:web:a9e06785f2478cfa6870c4",
-  measurementId: "G-0W585BE1Q7"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID
 };
 
 // Initialize Firebase
